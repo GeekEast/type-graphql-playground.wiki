@@ -1,0 +1,31 @@
+## Business Context
+- One group could have many users.
+- One user could belongs to many groups
+- The user model has one field called `groupIds`.
+
+## Requirement 1: get a group with number of users
+> using field resolver and data loader is unnecessary, it won't give any performance improvement since we are not fetch user entities.
+
+### Implementation
+- send another number of user requests to get the number of users given a groupId in the group `service` layer.
+
+## Requirement 2: get many groups with number of users
+
+> using field resolver and data loader is unnecessary, it won't give any performance improvement since we are not fetch user entities.
+
+Implementation 1: n+1 promises
+- use `Promise.all()` to send a lot of user count request in the group `service` layer
+- good: code is easy to read, reuse and maintain
+- bad: really poor performance when fetching a huge amount of groups - 2000 groups, 20000 users to avg `1s`
+
+Implementation 2: 1 promise
+- design a mongodb `aggregate` pipeline to get group details as well as it's corresponding user count.
+- good: improved performance - 2000 groups, 20000 users to avg `350ms`
+- bad: design, read and reuse an aggregate pipeline is difficult
+
+
+
+
+## Requirement 3: get a group with all users
+
+## Requirement 4: get many groups with all users
