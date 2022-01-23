@@ -4,28 +4,58 @@
 - The user model has one field called `groupIds`.
 
 ## Requirement 1: get a group with number of users
-> using field resolver and data loader is unnecessary, it won't give any performance improvement since we are not fetch user entities.
 
-### Implementation
+### Implementation 1.1
 - send another number of user requests to get the number of users given a groupId in the group `service` layer.
+
+### Implementation 1.2
+- send another request to get the number of users given a groupId in the group `resolver` layer (field resolver)
+- data loader is not very useful since not detail information of user is needed.
 
 ## Requirement 2: get many groups with number of users
 
-> using field resolver and data loader is unnecessary, it won't give any performance improvement since we are not fetch user entities.
-
-Implementation 1: n+1 promises
+### Implementation 1.1: n+1 promises
 - use `Promise.all()` to send a lot of user count request in the group `service` layer
 - good: code is easy to read, reuse and maintain
 - bad: really poor performance when fetching a huge amount of groups - 2000 groups, 20000 users to avg `1s`
 
-Implementation 2: 1 promise
-- design a mongodb `aggregate` pipeline to get group details as well as it's corresponding user count.
+### Implementation 1.2: n+1 promises
+- use `Promise.all()` to send a lot of user count request in the group `resolver` layer (field resolver)
+- good: code is easy to read, reuse and maintain
+- bad: 
+  - really poor performance when fetching a huge amount of groups - 2000 groups, 20000 users to avg `1s`
+  - assembling logic exist in `resolver` layer
+
+### Implementation 2.1: 1 promise
+- design a mongodb `aggregate` pipeline to get group details as well as it's corresponding user count the `service` layer
 - good: improved performance - 2000 groups, 20000 users to avg `350ms`
 - bad: design, read and reuse an aggregate pipeline is difficult
 
-
-
+### Implementation 2.2: 1 promise
+- design a mongodb `aggregate` pipeline to get group details as well as it's corresponding user count in the `resolver` layer
+- good: improved performance - 2000 groups, 20000 users to avg `350ms`
+- bad: 
+  - design, read and reuse an aggregate pipeline is difficult
+  - assembling loci exist in `resolver` layer
 
 ## Requirement 3: get a group with all users
 
+### Implementation 1.1
+- `service` layer
+
+### Implementation 1.2
+- `resolver` layer, `need to add another query in the field resolver to get group's userId`
+- good: could use native data loader
+- bad: assemble data in the resolver layer, rather than the service layer
+
+
 ## Requirement 4: get many groups with all users
+
+### Implementation 1.1
+- `service` layer with one query (aggregation optimized)
+
+
+### Implementation 2.1
+- `resolver` layer, `need to add another query in the field resolver to get group's userId`
+
+
