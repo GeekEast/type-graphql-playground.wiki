@@ -67,3 +67,10 @@
 - `Assemble in Field Resolver` wins in terms of flexibility (if client doesn't requires the field in request, it won't get fetched)
 - `Assemble in Service Layer` wins nothing here...
 
+## Recommendation
+- fetch exterior field in the resolver layer using `field resolver` (which is the **native** graphql approach)
+  - for **flexibility** to trigger data fetching
+  - could utilize the data loader for performance improvement (not all use cases though)
+
+- 
+
