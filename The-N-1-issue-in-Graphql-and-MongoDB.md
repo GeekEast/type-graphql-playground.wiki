@@ -59,3 +59,11 @@
 - `resolver` layer, `need to add another query in the field resolver to get group's userId`
 
 
+## Conclusion
+### Many Database Query vs Single Database Query
+- `single query` wins in terms of performance, 
+- `many query` wins in terms of usability.
+### Assemble exterior field in Field Resolver vs Assemble exterior field in Service Layer 
+- `Assemble in Field Resolver` wins in terms of flexibility (if client doesn't requires the field in request, it won't get fetched)
+- `Assemble in Service Layer` wins nothing here...
+
